@@ -118,9 +118,9 @@ export class EventChannel<Definitions extends GenericEventBusDefinition, Channel
 
     const wrappedSubscription: SubscriptionOf<Definitions, Channel, Event> = once
       ? (...args) => {
-          subscription(...args);
-          clearSubscription();
-        }
+        subscription(...args);
+        clearSubscription();
+      }
       : subscription;
 
     const handler: SubscriptionOf<Definitions, Channel, Event> = sync

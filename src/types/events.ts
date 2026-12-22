@@ -44,12 +44,12 @@ export type EventChannelConfiguration<
 > = Definitions extends undefined
   ? undefined
   : {
-      [Event in EventOf<Definitions, Channel>]?: EventConfiguration<
-        EventDataOf<Definitions, Channel, Event>,
-        ResponseEventOf<Definitions, Channel, Event>,
-        ErrorEventOf<Definitions, Channel, Event>
-      >;
-    };
+    [Event in EventOf<Definitions, Channel>]?: EventConfiguration<
+      EventDataOf<Definitions, Channel, Event>,
+      ResponseEventOf<Definitions, Channel, Event>,
+      ErrorEventOf<Definitions, Channel, Event>
+    >;
+  };
 
 export type EventBusConfiguration<Definitions extends GenericEventBusDefinition> = {
   [Channel in ChannelOf<Definitions>]?: EventChannelConfiguration<Definitions, Channel>;

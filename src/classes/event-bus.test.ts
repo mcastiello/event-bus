@@ -55,16 +55,20 @@ describe("EventBus", () => {
 
     expect(subscription).toHaveBeenCalledWith(true);
   });
-  test("It should clear a subscription", () => {
+  test("It should clear only the requested subscription even if cleared twice", () => {
+    const channel = bus.getChannel(Channels.A);
     const subscription = jest.fn();
-
-    const clear = bus.getChannel(Channels.A).subscribe(Events.Boolean, subscription);
-
+    const otherSubscription = jest.fn();
+    const clear = channel.subscribe(Events.Boolean, subscription);
+    channel.subscribe(Events.Boolean, otherSubscription);
+    clear();
     clear();
 
-    bus.getChannel(Channels.A).publish(Events.Boolean, true);
+    channel.publish(Events.Boolean, true);
 
     expect(subscription).not.toHaveBeenCalled();
+    expect(otherSubscription).toHaveBeenCalledTimes(1);
+    expect(otherSubscription).toHaveBeenCalledWith(true);
   });
   test("It should publish an event synchronously", () => {
     const subscription = jest.fn();
@@ -138,6 +142,21 @@ describe("EventBus", () => {
 
     expect(subscription).not.toHaveBeenCalled();
   });
+  test("It should resume caching events after the cache is re-enabled", () => {
+    const channel = bus.getChannel(Channels.A);
+    channel.cacheEvents = false;
+    channel.run(Events.String, "while disabled");
+
+    channel.cacheEvents = true;
+    const subscription = jest.fn();
+    channel.subscribe(Events.String, subscription);
+    expect(subscription).not.toHaveBeenCalled();
+
+    channel.run(Events.String, "after re-enabling");
+    const lateSubscription = jest.fn();
+    channel.subscribe(Events.String, lateSubscription);
+    expect(lateSubscription).toHaveBeenCalledWith("after re-enabling");
+  });
   test("It should request some data only once", async () => {
     const request = bus.getChannel(Channels.A).once(Events.Boolean);
 
@@ -166,13 +185,14 @@ describe("EventBus", () => {
     expect(interceptor).toHaveBeenCalledWith(true, expect.any(Object));
     expect(subscription).toHaveBeenCalledWith(false);
   });
-  test("It should clear the interceptor", () => {
+  test("It should clear the interceptor even if cleared twice", () => {
     const subscription = jest.fn();
     const interceptor = jest.fn((value) => !value);
 
     bus.getChannel(Channels.A).subscribe(Events.Boolean, subscription);
     const clear = bus.getChannel(Channels.A).intercept(Events.Boolean, interceptor);
 
+    clear();
     clear();
 
     bus.getChannel(Channels.A).publish(Events.Boolean, true);

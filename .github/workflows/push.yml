@@ -2,7 +2,7 @@ name: Event Bus Release
 
 on:
   push:
-    branches: [ master ]
+    branches: [master]
     paths:
       - "src/**"
       - "package.json"
@@ -13,20 +13,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 0
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Setup Node.js and install dependencies
+        uses: pnpm/setup@v3
         with:
-          node-version-file: ./package.json
-      - name: Configure
-        run: |
-          echo //registry.npmjs.org/:_authToken=${{secrets.NPM_TOKEN}} >> ~/.npmrc
-      - name: Install
-        run: yarn install
+          runtime: node@24
+          cache: true
+          require-lockfile: true
       - name: Build
-        run: yarn build
+        run: pnpm build
       - name: Release
-        run: yarn publish --access=public
+        run: pnpm publish --access public
+        env:
+          pnpm_config__auth: |
+            {"https://registry.npmjs.org":{"@":{"authToken":${{ toJSON(secrets.NPM_TOKEN) }}}}}
