@@ -10,16 +10,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: ./package.json
       - name: Check Version
         id: check
-        uses: EndBug/version-check@v2
+        uses: EndBug/version-check@v3
         with:
           diff-search: true
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -32,82 +28,38 @@ jobs:
         if: ${{ steps.check.outputs.changed == 'false' || steps.check.outputs.type == 'undefined' }}
         run: exit 1
 
-  cache-install:
-    name: Install
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: ./package.json
-      - name: Cache Install
-        id: cache-install
-        uses: actions/cache@v3
-        with:
-          path: ./node_modules
-          key: ${{ runner.os }}-modules-${{ hashFiles('**/yarn.lock', '**/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-modules-
-      - name: Install
-        run: yarn install
-
   quality-check:
     name: Quality Check
-    needs: cache-install
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+      - name: Setup Node.js and install dependencies
+        uses: pnpm/setup@v3
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          fetch-depth: 0
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: ./package.json
-      - name: Cache Install
-        id: cache-install
-        uses: actions/cache@v3
-        with:
-          path: ./node_modules
-          key: ${{ runner.os }}-modules-${{ hashFiles('**/yarn.lock', '**/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-modules-
+          runtime: node@24
+          cache: true
+          require-lockfile: true
       - name: Quality Check
-        run: yarn quality:check
+        run: pnpm quality:check
 
   test:
     name: Test
-    needs: cache-install
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pull-requests: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+      - name: Setup Node.js and install dependencies
+        uses: pnpm/setup@v3
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          fetch-depth: 0
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: ./package.json
-      - name: Cache Install
-        id: cache-install
-        uses: actions/cache@v3
-        with:
-          path: ./node_modules
-          key: ${{ runner.os }}-modules-${{ hashFiles('**/yarn.lock', '**/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-modules-
+          runtime: node@24
+          cache: true
+          require-lockfile: true
       - name: Run Tests
-        run: yarn test
-      - name: Generate Code Summary
-        run: npx istanbul report --include coverage/coverage-final.json --dir coverage json-summary
+        run: pnpm test
       - name: Coverage Comment
         uses: davelosert/vitest-coverage-report-action@v2
         with:
@@ -119,25 +71,15 @@ jobs:
 
   build:
     name: Build
-    needs: cache-install
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+      - name: Setup Node.js and install dependencies
+        uses: pnpm/setup@v3
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          fetch-depth: 0
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: ./package.json
-      - name: Cache Install
-        id: cache-install
-        uses: actions/cache@v3
-        with:
-          path: ./node_modules
-          key: ${{ runner.os }}-modules-${{ hashFiles('**/yarn.lock', '**/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-modules-
+          runtime: node@24
+          cache: true
+          require-lockfile: true
       - name: Build
-        run: yarn build
+        run: pnpm build

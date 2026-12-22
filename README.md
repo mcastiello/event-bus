@@ -3,9 +3,22 @@ This library is a simple publish/subscribe bus implementation, which will allow 
 
 ### Install
 
-`yarn add @mcastiello/event-bus`
+`pnpm add @mcastiello/event-bus`
 
 `npm install @mcastiello/event-bus`
+
+## Development
+
+Use Node.js 24 and the pnpm version pinned in `package.json`.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm quality:check
+pnpm build
+pnpm test
+```
+
+Run `pnpm quality:fix` to apply ESLint fixes.
 
 ## Reference
 

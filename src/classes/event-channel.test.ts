@@ -46,14 +46,14 @@ describe("EventChannel Request/Response", () => {
   const bus = new EventBus({ events: config });
   const responder: ResponseHandler<Def, Channels.A, RequestEvents.Request> &
     ResponseHandler<Def, Channels.B, RequestEvents.Request> = (data, resolve, reject) => {
-    const response = data.split(",").map((value) => Number(value));
+      const response = data.split(",").map((value) => Number(value));
 
-    if (response.includes(NaN)) {
-      reject(new Error("Unable to parse numbers"));
-    } else {
-      resolve(response);
-    }
-  };
+      if (response.includes(NaN)) {
+        reject(new Error("Unable to parse numbers"));
+      } else {
+        resolve(response);
+      }
+    };
   let clear: () => void;
   beforeEach(() => {
     bus.clear();
